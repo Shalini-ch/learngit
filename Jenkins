@@ -1,0 +1,33 @@
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+        stage('Unit Tests') {
+            steps {
+                sh 'mvn test'
+            }
+            post {
+                always {
+                    junit '**/target/surefire-reports/*.xml' // collect test reports
+                }
+            }
+        }
+    }
+    post {
+        success {
+            echo 'All tests passed successfully!'
+        }
+        failure {
+            echo ' Some tests failed, check console output.'
+        }
+    }
+}
